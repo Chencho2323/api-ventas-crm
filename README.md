@@ -33,6 +33,15 @@ La aplicacion expone su funcionalidad por linea de comandos o por HTTP, segun
 el caso. Los ejemplos concretos estan en `docs/` o en el `README` ampliado de
 cada version.
 
+```bash
+npm start          # levanta el servidor en http://127.0.0.1:3000
+curl localhost:3000/salud
+```
+
+El puerto se cambia con `PORT` y la interfaz con `HOST`. La API responde JSON
+en todas las rutas, incluidos los errores, con un codigo estable y un mensaje
+pensado para quien la consume.
+
 ## Pruebas
 
 ```bash

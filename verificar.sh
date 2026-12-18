@@ -31,8 +31,11 @@ echo "$SALIDA"
 
 # Node 24 reporta el resumen con dos formatos: '# pass N' en el reporter TAP
 # y 'ℹ pass N' en el reporter por defecto. Se acepta cualquiera de los dos.
-PASARON="$(printf '%s\n' "$SALIDA" | grep -E '^[^[:alpha:]]*pass [0-9]+' | tail -1 | grep -oE '[0-9]+' | head -1)"
-FALLARON="$(printf '%s\n' "$SALIDA" | grep -E '^[^[:alpha:]]*fail [0-9]+' | tail -1 | grep -oE '[0-9]+' | head -1)"
+# El grep va con LC_ALL=C a proposito: en un locale UTF-8 el simbolo 'ℹ' cuenta
+# como letra y el patron no casaria, y la salida se lee distinto segun quien
+# invoque el script.
+PASARON="$(printf '%s\n' "$SALIDA" | LC_ALL=C grep -E '^[^[:alpha:]]*pass [0-9]+' | tail -1 | grep -oE '[0-9]+' | head -1)"
+FALLARON="$(printf '%s\n' "$SALIDA" | LC_ALL=C grep -E '^[^[:alpha:]]*fail [0-9]+' | tail -1 | grep -oE '[0-9]+' | head -1)"
 
 if [ -z "$PASARON" ]; then
   echo "ERROR: no se pudo leer el resumen de las pruebas." >&2
