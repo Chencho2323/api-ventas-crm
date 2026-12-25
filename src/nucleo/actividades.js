@@ -13,68 +13,12 @@
 
 import { TIPOS_ACTIVIDAD } from './esquema.js';
 import { ErrorDeNegocio, exigir } from './errores.js';
-
-const FECHA_CORTA = /^\d{4}-\d{2}-\d{2}$/;
-
-/**
- * Lee una fecha escrita por quien usa la API y la devuelve en ISO 8601.
- *
- * Se aceptan dos formas: la fecha sola (`2026-12-31`), que se guarda tal cual
- * para no inventarle una hora al vencimiento, y la fecha con hora en ISO 8601.
- * Cualquier otra cosa es un error de negocio, no una fecha silenciosa en NaN.
- */
-function normalizarFecha(valor, campo) {
-  if (valor === undefined || valor === null || valor === '') {
-    return undefined;
-  }
-  exigir(typeof valor === 'string', `El campo ${campo} debe venir como texto en formato de fecha.`, {
-    codigo: 'fecha_invalida',
-    estado: 400,
-  });
-
-  const texto = valor.trim();
-
-  if (FECHA_CORTA.test(texto)) {
-    const [anio, mes, dia] = texto.split('-').map(Number);
-    const fecha = new Date(Date.UTC(anio, mes - 1, dia));
-    const existe =
-      fecha.getUTCFullYear() === anio && fecha.getUTCMonth() === mes - 1 && fecha.getUTCDate() === dia;
-    exigir(existe, `La fecha "${texto}" del campo ${campo} no existe en el calendario.`, {
-      codigo: 'fecha_invalida',
-      estado: 400,
-    });
-    return texto;
-  }
-
-  const fecha = new Date(texto);
-  exigir(!Number.isNaN(fecha.getTime()), `El campo ${campo} no es una fecha valida: "${texto}".`, {
-    codigo: 'fecha_invalida',
-    estado: 400,
-  });
-  return fecha.toISOString();
-}
-
-/** Texto obligatorio, recortado y sin espacios sobrantes. */
-function textoObligatorio(valor, campo, codigo) {
-  exigir(typeof valor === 'string' && valor.trim() !== '', `El campo ${campo} es obligatorio.`, {
-    codigo,
-    estado: 400,
-  });
-  return valor.trim();
-}
-
-/** Texto opcional: si no viene o viene vacio, queda en null. */
-function textoOpcional(valor, campo) {
-  if (valor === undefined || valor === null) {
-    return null;
-  }
-  exigir(typeof valor === 'string', `El campo ${campo} debe venir como texto.`, {
-    codigo: 'dato_invalido',
-    estado: 400,
-  });
-  const texto = valor.trim();
-  return texto === '' ? null : texto;
-}
+import {
+  FECHA_CORTA,
+  normalizarFecha,
+  textoObligatorio,
+  textoOpcional,
+} from './validacion.js';
 
 /** Busca la oportunidad o lanza el error de negocio que corresponde. */
 function exigirOportunidad(conexion, oportunidadId) {
